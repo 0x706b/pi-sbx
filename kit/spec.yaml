@@ -1,0 +1,36 @@
+schemaVersion: "2"
+kind: sandbox
+name: pi-sbx
+displayName: Pi SBX
+sandbox:
+  image: docker.io/sbx/pi-image:latest
+  entrypoint: [pi]
+permissions:
+  network:
+    allow:
+    - auth.openai.com
+    - api.openai.com
+    - generativelanguage.googleapis.com
+    - api.github.com
+    - github.com
+credentials:
+- service: google
+  apiKey:
+    name: GEMINI_API_KEY
+    proxyManaged: true
+    inject:
+    - domain: generativelanguage.googleapis.com
+      header: x-goog-api-key
+      format: "%s"
+- service: github
+  apiKey:
+    name: GH_TOKEN
+    proxyManaged: true
+    inject:
+    - domain: api.github.com
+      header: Authorization
+      format: "Bearer %s"
+    - domain: github.com
+      header: Authorization
+      format: "%s"
+      username: x-access-token
