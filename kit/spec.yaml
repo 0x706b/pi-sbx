@@ -1,36 +1,49 @@
-schemaVersion: "2"
-kind: sandbox
-name: pi-sbx
+# syntax=docker/sandbox-kit:3
+schemaVersion: "3"
+kind: workload
 displayName: Pi SBX
-sandbox:
-  image: docker.io/sbx/pi-image:latest
-  entrypoint: [pi]
-permissions:
-  network:
-    allow:
-    - auth.openai.com
-    - api.openai.com
-    - generativelanguage.googleapis.com
-    - api.github.com
-    - github.com
-credentials:
-- service: google
-  apiKey:
-    name: GEMINI_API_KEY
-    proxyManaged: true
-    inject:
-    - domain: generativelanguage.googleapis.com
-      header: x-goog-api-key
-      format: "%s"
-- service: github
-  apiKey:
-    name: GH_TOKEN
-    proxyManaged: true
-    inject:
-    - domain: api.github.com
-      header: Authorization
-      format: "Bearer %s"
-    - domain: github.com
-      header: Authorization
-      format: "%s"
-      username: x-access-token
+build: |
+  FROM docker.io/sbx/pi-image:latest
+  ENTRYPOINT ["pi"]
+capabilities:
+  - type: com.docker.sandbox/network-policy@1
+    config:
+      runtime:
+        allow:
+          - auth.openai.com
+          - api.openai.com
+          - generativelanguage.googleapis.com
+          - api.github.com
+          - github.com
+  - type: com.docker.sandbox/credential@1
+    config:
+      service: google
+      phase: runtime
+      apiKey:
+        name: GEMINI_API_KEY
+        proxyManaged: true
+        inject:
+          - domain: generativelanguage.googleapis.com
+            header: x-goog-api-key
+            format: "%s"
+  - type: com.docker.sandbox/credential@1
+    config:
+      service: github
+      phase: runtime
+      apiKey:
+        name: GH_TOKEN
+        proxyManaged: true
+        inject:
+          - domain: api.github.com
+            header: Authorization
+            format: "Bearer %s"
+          - domain: github.com
+            header: Authorization
+            format: "%s"
+            username: x-access-token
+  - type: com.docker.sandbox/ssh-agent@1
+    optional: true
+    config:
+      phase: runtime
+      unrestricted: false
+      authenticate: [git@github.com]

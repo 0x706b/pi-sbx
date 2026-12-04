@@ -20,7 +20,7 @@ From this directory, run:
 
 ```sh
 sbx ls
-sbx kit validate --offline ./kit
+sbx kit validate ./kit
 
 # Enter each secret at its prompt. These entries are global by default.
 sbx secret set google
@@ -138,9 +138,9 @@ sbx exec pi-dev -- gh api repos/OWNER/PRIVATE_REPO --jq .full_name
 sbx exec pi-dev -- env GIT_TERMINAL_PROMPT=0 git ls-remote https://github.com/OWNER/PRIVATE_REPO.git HEAD
 ```
 
-The kit has been validated offline with `sbx` v0.54.1. Live authentication
-checks still need to be run with your credentials. The image tracks `latest`;
-pin an image digest if you need reproducible Pi versions.
+The v3 validation command needs a Docker builder that supports OCI export.
+Run live authentication checks with your own credentials. The image tracks
+`latest`. Pin an image digest if you need reproducible Pi versions.
 
 ## Credential boundaries
 
@@ -153,8 +153,13 @@ pin an image digest if you need reproducible Pi versions.
 - **The proxy hides the Gemini and GitHub secret values, not their
   permissions.** Guest processes can still make authenticated requests to the
   configured hosts. Don’t mount `~/.config/gh` or pass real keys as guest
-  environment variables. Disable SSH agent forwarding in `sbx` if the sandbox
-  should have HTTPS access only.
+  environment variables.
+- **SSH agent forwarding is optional.** If forwarding is enabled and a host
+  agent is available, the kit lets the running sandbox authenticate as
+  `git@github.com`. Private keys stay on the host, but sandbox processes can
+  use loaded keys to access GitHub repositories those keys permit. For
+  HTTPS-only access, disable forwarding with
+  `sbx settings set ssh.agentForwardingEnabled false`.
 
 When you’re done, `sbx stop pi-dev` preserves the sandbox for later.
 `sbx rm pi-dev` removes its private checkout and guest login state; save any
